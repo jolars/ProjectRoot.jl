@@ -51,3 +51,16 @@ jobs:
       - uses: google-github-actions/release-please-action@v4
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+
+  required-ci:
+    name: "Required CI (CI)"
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    needs: ["test"]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require CI to succeed
+        env:
+          JOB_RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          jq -e 'any(.[]; . == "success") and all(.[]; . == "success" or . == "skipped")' <<< "$JOB_RESULTS"
