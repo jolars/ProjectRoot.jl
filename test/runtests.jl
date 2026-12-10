@@ -8,7 +8,7 @@ using Test
 
     @testset "Search starting directory" begin
         mktempdir() do dir
-            scripts = mkpath(joinpath(dir, "project", "scripts"))
+            scripts = mkpath(joinpath(realpath(dir), "project", "scripts"))
             project = dirname(scripts)
             touch(joinpath(dir, ".projectroot"))
             touch(joinpath(project, ".projectroot"))
