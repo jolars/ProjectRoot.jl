@@ -40,8 +40,6 @@ function find_root(dir::String)
             return base_dir
         end
     end
-
-    @assert false "We should not have ended up here."
 end
 
 """
