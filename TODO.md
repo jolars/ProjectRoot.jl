@@ -35,6 +35,6 @@
 
 ## Maintenance
 
-- [ ] Remove the unused `FilePathsBase` dependency and import.
+- [x] Remove the unused `FilePathsBase` dependency and import.
 - [ ] Replace the per-call dictionaries in the root search with tuples of file
   and directory markers.

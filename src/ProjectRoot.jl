@@ -6,8 +6,6 @@ the project.
 """
 module ProjectRoot
 
-using FilePathsBase
-
 function find_root(dir::String)
     patterns = [
         Dict(".projectroot" => :file),

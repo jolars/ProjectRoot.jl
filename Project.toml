@@ -3,12 +3,8 @@ uuid = "e3f974f6-674d-4b8e-a3d1-5850677db852"
 authors = ["Johan Larsson <johanlarsson@outlook.com> and contributors"]
 version = "0.4.0"
 
-[deps]
-FilePathsBase = "48062228-2e41-5def-b9a4-89aafe57970f"
-
 [compat]
 julia = "1.6"
-FilePathsBase = "0.9"
 Test = "1.6"
 Aqua = "0.8"
 
