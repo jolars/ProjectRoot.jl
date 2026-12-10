@@ -1,0 +1,143 @@
+name: Versionary
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      retry-registration:
+        description: Request the pending Julia registration again at its saved commit
+        type: boolean
+        default: false
+
+jobs:
+  release:
+    if: >-
+      github.repository_owner == 'jolars' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: versionary-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Select the current main commit with successful CI
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
+          passed="$(gh run list --workflow CI.yml --branch main --commit "$sha" \
+            --event push --status success --limit 1 --json databaseId --jq 'length')"
+          if [[ "$passed" != 1 ]]; then
+            echo "Waiting for successful push CI on main commit $sha."
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              exit 1
+            fi
+            exit 0
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.candidate.outputs.sha != ''
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ steps.candidate.outputs.sha }}
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+
+      - name: Recheck main before running Versionary
+        id: current
+        if: steps.candidate.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        run: |
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$sha" != "$CANDIDATE_SHA" ]]; then
+            echo "Main advanced to $sha during checkout."
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - id: versionary
+        if: steps.current.outputs.ready == 'true'
+        uses: jolars/versionary@v1
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+
+      - name: Request Julia registration
+        if: >-
+          steps.versionary.outputs.external_release_targets != '' &&
+          steps.versionary.outputs.external_release_targets != '[]'
+        uses: actions/github-script@v9
+        env:
+          EXTERNAL_RELEASE_TARGETS: ${{ steps.versionary.outputs.external_release_targets }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+          RETRY_REGISTRATION: ${{ inputs.retry-registration || false }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const targets = JSON.parse(process.env.EXTERNAL_RELEASE_TARGETS);
+            const retry = process.env.RETRY_REGISTRATION === "true";
+            if (!Array.isArray(targets) || targets.length !== 1) {
+              throw new Error("Expected one external release target for ProjectRoot.");
+            }
+            const [target] = targets;
+            if (target?.path !== "." ||
+                typeof target.sha !== "string" || !/^[a-f0-9]{40}$/.test(target.sha) ||
+                typeof target.version !== "string" || !target.version ||
+                target.tag !== `v${target.version}` ||
+                typeof target.notes !== "string" || !target.notes.trim()) {
+              throw new Error("Invalid ProjectRoot release target.");
+            }
+            const marker = "<!-- versionary:registrator " +
+              JSON.stringify([target.path, target.version, target.sha]) + " -->";
+            const commit = { ...context.repo, commit_sha: target.sha };
+            const comments = await github.paginate(
+              github.rest.repos.listCommentsForCommit,
+              { ...commit, per_page: 100 },
+            );
+            const requested = comments.some(comment =>
+              comment.user?.login === "github-actions[bot]" &&
+              comment.body?.includes(marker),
+            );
+            if (requested && !retry) {
+              core.info(`Registration was already requested for ${target.tag}.`);
+              return;
+            }
+
+            // Versionary can hand off a pending release after main has advanced.
+            if (target.sha !== process.env.CANDIDATE_SHA) {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                ...context.repo,
+                workflow_id: "CI.yml",
+                branch: "main",
+                event: "push",
+                head_sha: target.sha,
+                status: "success",
+                per_page: 1,
+              });
+              if (data.total_count === 0) {
+                const message = `Waiting for successful push CI on release commit ${target.sha}.`;
+                if (retry) throw new Error(message);
+                core.info(message);
+                return;
+              }
+            }
+
+            await github.rest.repos.createCommitComment({
+              ...commit,
+              body: "@JuliaRegistrator register\n\nRelease notes:\n\n" +
+                target.notes + "\n\n" + marker,
+            });
+            core.info(`Requested registration for ${target.tag} at ${target.sha}.`);

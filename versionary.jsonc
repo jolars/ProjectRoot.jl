@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jolars/versionary/main/schemas/config.json",
+  "version": 1,
+  "release-type": "julia",
+  "review-mode": "pr",
+  "release-mode": "external",
+  "allow-stable-major": false,
+  "bootstrap-sha": "104c0befac5916cff626cfb23d9efe28a1e9439d"
+}
