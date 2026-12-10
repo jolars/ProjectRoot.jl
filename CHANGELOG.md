@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/jolars/ProjectRoot.jl/compare/v0.4.0...v0.4.1) (2026-12-10)
+
+### Bug Fixes
+
+- recognize `.git` files as project root markers ([`8b54077`](https://github.com/jolars/ProjectRoot.jl/commit/8b54077cf17afb6a9563523c5ae98d5cacce9bbd))
+- preserve hygiene in `@projectroot` expansions ([`3e21292`](https://github.com/jolars/ProjectRoot.jl/commit/3e21292fa3d4d3752add63054c5294f81627f286))
+- resolve `@projectroot` from the call site ([`2466ad0`](https://github.com/jolars/ProjectRoot.jl/commit/2466ad07ea5a49806bbf4d4378056f5111ae0299))
+
 ## [0.4.0](https://github.com/jolars/ProjectRoot.jl/compare/v0.3.1...v0.4.0) (2024-02-28)
 
 
