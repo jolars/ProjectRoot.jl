@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>jolars/renovate-config"],
+  "enabledManagers": ["github-actions", "julia"],
+  "includePaths": [".github/**", "Project.toml"],
+  "packageRules": [
+    {
+      "matchManagers": ["julia"],
+      "rangeStrategy": "widen",
+      "platformAutomerge": false
+    }
+  ]
+}
