@@ -1,7 +1,8 @@
 """
     module ProjectRoot
 
-This module provides a macro to build paths relative to the root directory of the project.
+This module provides a macro to build paths relative to the root directory of
+the project.
 """
 module ProjectRoot
 
@@ -53,7 +54,8 @@ using ProjectRoot
 @projectroot("dir", "file")
 ```
 
-`@projectroot()` can also be used in the REPL, in which case it constructs a path relative to the current working directory.
+`@projectroot()` can also be used in the REPL, in which case it constructs a
+path relative to the current working directory.
 
 ```
 julia> using ProjectRoot;
