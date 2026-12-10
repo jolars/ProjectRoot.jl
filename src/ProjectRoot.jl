@@ -54,23 +54,18 @@ using ProjectRoot
 @projectroot("dir", "file")
 ```
 
-`@projectroot()` can also be used in the REPL, in which case it constructs a
-path relative to the current working directory.
-
-```
-julia> using ProjectRoot;
-julia> @projectroot("dir") == joinpath(pwd(), "dir")
-true
-```
+In a source file, the search starts in that file's directory, including when
+you load the file from the REPL. Calls typed directly into the REPL or passed
+to `julia -e` start the search from the current working directory.
 """
 macro projectroot(args::Union{AbstractString, Expr, Symbol}...)
-    if isinteractive()
+    source_file = __source__.file
+    source_dir = source_file === nothing ? "" : dirname(String(source_file))
+    if isempty(source_dir)
         return esc(:(joinpath(ProjectRoot.find_root(pwd()), $(args...))))
     end
 
-    local source_file = String(__source__.file)
-    local base_dir = find_root(dirname(source_file))
-
+    base_dir = find_root(abspath(source_dir))
     return esc(:(joinpath($(base_dir), $(args...))))
 end
 

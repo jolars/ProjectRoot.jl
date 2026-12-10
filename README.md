@@ -44,7 +44,9 @@ include(@projectroot("src", "B.jl"))
 
 Now, calling `A.jl` from anywhere in your project will work as expected. And if you move `A.jl` to another folder, say `scripts/subfolder`, the import will still work.
 
-`@projectroot` also handles calling lines from `A.jl` through the REPL, by fetching the current working directory.
+If you type `@projectroot` directly into the REPL or pass it to `julia -e`, the
+search starts in the current working directory. Loading `A.jl` from the REPL
+starts the search in the script's directory.
 
 ## Contributing
 

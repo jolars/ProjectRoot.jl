@@ -6,20 +6,30 @@ using Test
 
     @test endswith(project_root, "ProjectRoot") || endswith(project_root, "ProjectRoot.jl")
 
-    mktempdir() do dir
-        # Create a .projectroot file in the temporary directory
-        touch(joinpath(dir, ".projectroot"))
+    @testset "Search starting directory" begin
+        mktempdir() do dir
+            scripts = mkpath(joinpath(dir, "project", "scripts"))
+            project = dirname(scripts)
+            touch(joinpath(dir, ".projectroot"))
+            touch(joinpath(project, ".projectroot"))
+            script = joinpath(scripts, "script.jl")
+            write(script, "using ProjectRoot; print(@projectroot())")
 
-        script_file = joinpath(dir, "script.jl")
-        touch(script_file)
+            environment = dirname(Base.active_project())
+            julia = Cmd(`$(Base.julia_cmd()) --startup-file=no --project=$environment`; dir = dir)
+            @test read(`$julia $script`, String) == project
 
-        file = open(script_file, "w")
-        println(file, "using ProjectRoot;print(@projectroot())")
-        close(file)
+            repl = `$julia -i --banner=no --color=no --history-file=no`
+            include_input = IOBuffer("include($(repr(script))); exit()\n")
+            @test read(pipeline(repl; stdin = include_input), String) == project
 
-        out = read(`julia --project=. $script_file`, String)
+            command = "root() = @projectroot(); cd($(repr(scripts))); print(root())"
+            repl_input = IOBuffer("using ProjectRoot\n$command; exit()\n")
+            @test read(pipeline(repl; stdin = repl_input), String) == project
 
-        @test out == dir
+            eval_command = "using ProjectRoot; $command"
+            @test read(`$julia -e $eval_command`, String) == project
+        end
     end
 
     # Check that the macro works with expressions

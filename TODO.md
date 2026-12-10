@@ -2,7 +2,7 @@
 
 ## Root resolution
 
-- [ ] Use the source file's directory for file-backed calls, including scripts
+- [x] Use the source file's directory for file-backed calls, including scripts
   loaded from the REPL. Search from runtime `pwd()` for calls without a
   source file, including direct REPL input and `julia -e`.
 - [ ] Escape only the macro arguments so `@projectroot` works with
@@ -22,9 +22,10 @@
 
 ## Tests and CI
 
-- [ ] Add subprocess regression tests for direct REPL input, scripts loaded from
-  the REPL, and `julia -e`. Cover selective imports, a caller-defined
-  `joinpath`, and a Git worktree with a `.git` file.
+- [x] Add subprocess regression tests for direct REPL input, scripts loaded from
+  the REPL, and `julia -e`.
+- [ ] Add regression tests for selective imports, a caller-defined `joinpath`,
+  and a Git worktree with a `.git` file.
 - [ ] Compare the detected root with the exact fixture path and launch
   subprocesses with `Base.julia_cmd()` so tests work with renamed checkouts
   and Julia executables outside `PATH`.

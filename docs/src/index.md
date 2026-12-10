@@ -48,13 +48,11 @@ Now, calling `A.jl` from anywhere in your project will work as expected. And if
 you move `A.jl` to another folder, say `scripts/subfolder`, the import will
 still work.
 
-`@projectroot` also handles calling lines from `A.jl` through the REPL, by
-fetching the current working directory.
+The same reference works if you load `A.jl` from the REPL.
 
 ## How Does it Work?
 
-The `@projectroot` macro works by fetching the current file from where it is
-called and then recursively search upwards in the file hierarchy until it finds
+The `@projectroot` macro searches the starting directory and its ancestors for
 one of the following:
 
 1. A `.projectroot` file
@@ -67,15 +65,10 @@ one of the following:
 The `.projectroot` file is just a file that allows you to manually specify the
 root of your project and its contents will be ignored.
 
-If `@projectroot` is called interactively (through the REPL), the current
-working directory `pwd()` is used as the starting point of the search. If it is
-called from a script, the directory of the script is used as the starting point.
-
-The macro stops searching when it finds one of the files or directories in the
-list above or when you reach the root of the file system. If the file system
-root is reached, `@projectroot` will return the value of `pwd()` if called
-interactively and otherwise the directory of the script in which the macro was
-called.
+Calls in a source file start in that file's directory. Calls typed directly
+into the REPL or passed to `julia -e` start in the current working directory
+(`pwd()`). The macro uses the nearest directory with a marker. If it finds no
+marker, it uses the starting directory.
 
 !!! note "Differences from the R Package here"
     There is a slight difference in behavior with respect to the R package
