@@ -59,14 +59,15 @@ you load the file from the REPL. Calls typed directly into the REPL or passed
 to `julia -e` start the search from the current working directory.
 """
 macro projectroot(args::Union{AbstractString, Expr, Symbol}...)
+    path_segments = map(esc, args)
     source_file = __source__.file
     source_dir = source_file === nothing ? "" : dirname(String(source_file))
     if isempty(source_dir)
-        return esc(:(joinpath(ProjectRoot.find_root(pwd()), $(args...))))
+        return :(joinpath(find_root(pwd()), $(path_segments...)))
     end
 
     base_dir = find_root(abspath(source_dir))
-    return esc(:(joinpath($(base_dir), $(args...))))
+    return :(joinpath($base_dir, $(path_segments...)))
 end
 
 export @projectroot
