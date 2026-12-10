@@ -8,7 +8,7 @@
 - [x] Escape only the macro arguments so `@projectroot` works with
   `using ProjectRoot: @projectroot` and resolves its own helpers even when
   the caller defines `joinpath`.
-- [ ] Recognize `.git` pointer files as well as directories so Git worktrees and
+- [x] Recognize `.git` pointer files as well as directories so Git worktrees and
   submodules can serve as project roots.
 
 ## Documentation
@@ -26,7 +26,7 @@
   the REPL, and `julia -e`.
 - [x] Add regression tests for selective imports and a caller-defined
   `joinpath`.
-- [ ] Add a regression test for a Git worktree with a `.git` file.
+- [x] Add a regression test for a Git worktree with a `.git` file.
 - [ ] Compare the detected root with the exact fixture path and launch
   subprocesses with `Base.julia_cmd()` so tests work with renamed checkouts
   and Julia executables outside `PATH`.

@@ -59,7 +59,7 @@ one of the following:
 2. A `Project.toml` file
 3. A `JuliaProject.toml` file
 4. A `Manifest.toml` file
-5. A `.git` folder
+5. A `.git` directory or file, as used in Git worktrees and submodules
 6. A `.svn` folder
 
 The `.projectroot` file is just a file that allows you to manually specify the

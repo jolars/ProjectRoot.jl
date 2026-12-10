@@ -32,6 +32,22 @@ using Test
         end
     end
 
+    @testset "Git root markers" begin
+        mktempdir() do dir
+            repository = mkdir(joinpath(dir, "repository"))
+            gitdir = mkpath(joinpath(repository, ".git", "worktrees", "linked"))
+            worktree = mkdir(joinpath(dir, "linked"))
+            write(joinpath(worktree, ".git"), "gitdir: $gitdir\n")
+
+            for root in (repository, worktree)
+                scripts = mkdir(joinpath(root, "scripts"))
+                script = joinpath(scripts, "script.jl")
+                write(script, "@projectroot()\n")
+                @test include(script) == root
+            end
+        end
+    end
+
     let joinpath = (args...) -> "shadowed", filename = "plot.png"
         @test @projectroot(filename) == Base.joinpath(project_root, filename)
     end

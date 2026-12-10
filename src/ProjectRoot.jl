@@ -15,6 +15,7 @@ function find_root(dir::String)
         Dict("JuliaProject.toml" => :file),
         Dict("Manifest.toml" => :file),
         Dict(".git" => :dir),
+        Dict(".git" => :file),
         Dict(".svn" => :dir),
     ]
 
