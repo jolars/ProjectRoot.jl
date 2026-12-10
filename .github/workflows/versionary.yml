@@ -50,11 +50,11 @@ jobs:
       - name: Validate the release token
         if: steps.candidate.outputs.sha != ''
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           if [[ -z "$GH_TOKEN" ]] ||
              ! gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --silent; then
-            echo '::error::Set RELEASE_PLEASE_TOKEN to a valid token with Contents and Pull requests write access to this repository.'
+            echo '::error::Set RELEASE_TOKEN to a valid token with Contents and Pull requests write access to this repository.'
             exit 1
           fi
 
@@ -84,7 +84,7 @@ jobs:
         if: steps.current.outputs.ready == 'true'
         uses: jolars/versionary@v1
         with:
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          token: ${{ secrets.RELEASE_TOKEN }}
 
       - name: Request Julia registration
         if: >-
