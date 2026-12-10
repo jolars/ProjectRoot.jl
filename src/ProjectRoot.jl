@@ -8,40 +8,40 @@ module ProjectRoot
 using FilePathsBase
 
 function find_root(dir::String)
-  patterns = [
-    Dict(".projectroot" => :file),
-    Dict("Project.toml" => :file),
-    Dict("JuliaProject.toml" => :file),
-    Dict("Manifest.toml" => :file),
-    Dict(".git" => :dir),
-    Dict(".svn" => :dir),
-  ]
+    patterns = [
+        Dict(".projectroot" => :file),
+        Dict("Project.toml" => :file),
+        Dict("JuliaProject.toml" => :file),
+        Dict("Manifest.toml" => :file),
+        Dict(".git" => :dir),
+        Dict(".svn" => :dir),
+    ]
 
-  base_dir = dir
+    base_dir = dir
 
-  # Recursive search for root directory.
-  while true
-    prev_dir = dir
+    # Recursive search for root directory.
+    while true
+        prev_dir = dir
 
-    for pattern_dict in patterns
-      for (pattern, type) in pattern_dict
-        if type == :file && isfile(joinpath(dir, pattern)) ||
-           type == :dir && isdir(joinpath(dir, pattern))
-          return dir
+        for pattern_dict in patterns
+            for (pattern, type) in pattern_dict
+                if type == :file && isfile(joinpath(dir, pattern)) ||
+                        type == :dir && isdir(joinpath(dir, pattern))
+                    return dir
+                end
+            end
         end
-      end
+
+        # Go to parent directory
+        dir = dirname(dir)
+
+        if dir == prev_dir
+            # Cannot go up any further; must be file system root. Return the base directory
+            return base_dir
+        end
     end
 
-    # Go to parent directory
-    dir = dirname(dir)
-
-    if dir == prev_dir
-      # Cannot go up any further; must be file system root. Return the base directory
-      return base_dir
-    end
-  end
-
-  @assert false "We should not have ended up here."
+    @assert false "We should not have ended up here."
 end
 
 """
@@ -63,15 +63,15 @@ julia> @projectroot("dir") == joinpath(pwd(), "dir")
 true
 ```
 """
-macro projectroot(args::Union{AbstractString,Expr,Symbol}...)
-  if isinteractive()
-    return esc(:(joinpath(ProjectRoot.find_root(pwd()), $(args...))))
-  end
+macro projectroot(args::Union{AbstractString, Expr, Symbol}...)
+    if isinteractive()
+        return esc(:(joinpath(ProjectRoot.find_root(pwd()), $(args...))))
+    end
 
-  local source_file = String(__source__.file)
-  local base_dir = find_root(dirname(source_file))
+    local source_file = String(__source__.file)
+    local base_dir = find_root(dirname(source_file))
 
-  return esc(:(joinpath($(base_dir), $(args...))))
+    return esc(:(joinpath($(base_dir), $(args...))))
 end
 
 export @projectroot
