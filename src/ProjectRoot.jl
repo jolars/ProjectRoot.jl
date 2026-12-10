@@ -7,28 +7,22 @@ the project.
 module ProjectRoot
 
 function find_root(dir::String)
-    patterns = [
-        Dict(".projectroot" => :file),
-        Dict("Project.toml" => :file),
-        Dict("JuliaProject.toml" => :file),
-        Dict("Manifest.toml" => :file),
-        Dict(".git" => :dir),
-        Dict(".git" => :file),
-        Dict(".svn" => :dir),
-    ]
+    file_markers = (".projectroot", "Project.toml", "JuliaProject.toml", "Manifest.toml", ".git")
+    directory_markers = (".git", ".svn")
 
     base_dir = dir
 
-    # Recursive search for root directory.
     while true
         prev_dir = dir
 
-        for pattern_dict in patterns
-            for (pattern, type) in pattern_dict
-                if type == :file && isfile(joinpath(dir, pattern)) ||
-                        type == :dir && isdir(joinpath(dir, pattern))
-                    return dir
-                end
+        for marker in file_markers
+            if isfile(joinpath(dir, marker))
+                return dir
+            end
+        end
+        for marker in directory_markers
+            if isdir(joinpath(dir, marker))
+                return dir
             end
         end
 
