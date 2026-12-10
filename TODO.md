@@ -30,8 +30,8 @@
 - [ ] Compare the detected root with the exact fixture path and launch
   subprocesses with `Base.julia_cmd()` so tests work with renamed checkouts
   and Julia executables outside `PATH`.
-- [ ] Add CI coverage for the current stable Julia release and for Windows path
-  handling.
+- [x] Add CI coverage for the current stable Julia release on Linux, macOS, and
+  Windows.
 
 ## Maintenance
 
