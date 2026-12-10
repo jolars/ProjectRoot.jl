@@ -47,13 +47,24 @@ jobs:
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
+      - name: Validate the release token
+        if: steps.candidate.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]] ||
+             ! gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --silent; then
+            echo '::error::Set RELEASE_PLEASE_TOKEN to a valid token with Contents and Pull requests write access to this repository.'
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
         if: steps.candidate.outputs.sha != ''
         with:
           fetch-depth: 0
           fetch-tags: true
           ref: ${{ steps.candidate.outputs.sha }}
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          persist-credentials: false
 
       - name: Recheck main before running Versionary
         id: current
